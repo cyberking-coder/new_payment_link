@@ -27,6 +27,7 @@ input{width:100%;font:inherit;font-size:18px;padding:11px 12px;margin-top:5px;bo
 #out{overflow-wrap:anywhere;text-align:left;margin-top:16px;padding:12px;background:var(--bg);border-radius:10px;font-size:14px}
 .pick{display:flex;gap:10px;margin-top:14px}.pick .btn{margin:0;font-size:18px}.pick .btn[aria-pressed=true]{background:var(--accent);color:#fff}
 .tip{margin-top:14px}
+.apps{margin-top:14px}.apps div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.apps .btn{margin:0}
 </style>
 </head>
 <body>
@@ -39,6 +40,7 @@ input{width:100%;font:inherit;font-size:18px;padding:11px 12px;margin-top:5px;bo
   <p class="mute">Kisi bhi UPI app se scan karein</p>
     <div class="id"><div><span class="mute">UPI ID</span><b id="vpa"></b></div><button id="copy" class="btn main">Copy</button></div>
   <a id="app" class="btn">UPI app kholein</a>
+  <div id="ios" class="apps" hidden><p class="mute">Apni UPI app chunein</p><div id="apps"></div></div>
   <a id="wa" class="btn" target="_blank" rel="noopener" hidden>Payment ho gaya, screenshot bhejein</a>
   <p class="mute tip">Isi phone se pay karna hai? QR ka screenshot lekar UPI app mein gallery se scan karein, ya UPI ID copy karke amount daalein.</p>
 </main>
@@ -2349,10 +2351,19 @@ const NAME = "Anurag Rishi Foundation";
 const UPI_ID = "yespay.ypbsm000012409@yesbankltd";
 const AMOUNTS = [2499, 9999];  // bina amount wale link par ye options dikhenge
 const MC = "8398";
+// iPhone par "upi://" link sirf ek app (jaise WhatsApp) kholta hai, isliye har app ka alag link
+const IOS_APPS = [
+  ["Google Pay", "gpay://upi/pay"],
+  ["PhonePe", "phonepe://pay"],
+  ["Paytm", "paytmmp://pay"],
+  ["BHIM", "bhim://upi/pay"],
+  ["CRED", "credpay://upi/pay"],
+];
 // ========================================
 const $ = id => document.getElementById(id), q = new URLSearchParams();
 const clean = v => { v = String(v || "").replace(/[,\s₹]/g, ""); return /^\d{1,7}(\.\d{1,2})?$/.test(v) && +v > 0 ? (+v).toFixed(2) : ""; };
 const show = a => "₹" + (+a).toLocaleString("en-IN", {minimumFractionDigits: +a % 1 ? 2 : 0});
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const note = (q.get("for") || "").trim().slice(0, 50);
 async function copy(text, b) {
   try { await navigator.clipboard.writeText(text); }
@@ -2369,7 +2380,10 @@ function draw(amount) {
   const n = code.getModuleCount(), s = 12, c = $("qr"), x = c.getContext("2d");
   c.width = c.height = (n + 8) * s; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#000";
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (code.isDark(r, k)) x.fillRect((k + 4) * s, (r + 4) * s, s, s);
-  $("app").href = u;
+  $("app").href = u; $("app").hidden = isIOS; $("ios").hidden = !isIOS;
+  if (isIOS) $("apps").replaceChildren(...IOS_APPS.map(([name, link]) => {
+    const b = document.createElement("a"); b.className = "btn"; b.textContent = name; b.href = u.replace("upi://pay", link); return b;
+  }));
   $("amt").textContent = amount ? show(amount) : ""; $("amt").hidden = !amount;
   if (WHATSAPP) { $("wa").hidden = false; $("wa").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("Namaste, maine " + (amount ? show(amount) + " ka " : "") + "payment kar diya hai" + (note ? " (" + note + ")" : "") + ". Screenshot bhej raha/rahi hoon."); }
 }
