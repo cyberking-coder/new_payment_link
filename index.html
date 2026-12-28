@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Anurag Rishi Foundation - Payment</title>
-<meta name="claude:search" content="UPI payment page for Anurag Rishi Foundation. Choose 2,499 or 9,999 rupees and scan the QR code with any UPI app, or copy the UPI ID. A white card on a pale green ground; a payment link or QR pay page.">
+<meta name="claude:search" content="UPI payment page for Anurag Rishi Foundation. Pay 1 rupee: scan the QR code with any UPI app, or copy the UPI ID. A white card on a pale green ground; a payment link or QR pay page.">
 <style>
 :root{--ink:#10302d;--mute:#526b68;--line:#d5e0de;--accent:#0b6b5f;--bg:#e6eeec}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -2349,7 +2349,7 @@ var qrcode = function() {
 const WHATSAPP = "";  // country code ke saath, bina + ke. Example: "919876543210"
 const NAME = "Anurag Rishi Foundation";
 const UPI_ID = "yespay.ypbsm000012409@yesbankltd";
-const AMOUNTS = [2499, 9999];  // bina amount wale link par ye options dikhenge
+const AMOUNTS = [1];  // bina amount wale link par ye options dikhenge
 const MC = "8398";
 // iPhone par "upi://" link sirf ek app (jaise WhatsApp) kholta hai, isliye har app ka alag link
 const IOS_APPS = [
@@ -2389,7 +2389,7 @@ function draw(amount) {
 }
 {
   $("name").textContent = NAME; $("vpa").textContent = UPI_ID; $("note").textContent = note;
-  const a = clean(AMOUNTS.find(v => "#" + v === location.hash));
+  const a = clean(AMOUNTS.length === 1 ? AMOUNTS[0] : AMOUNTS.find(v => "#" + v === location.hash));
   if (a) draw(a);
   else {
     $("ask").hidden = false;
